@@ -18,21 +18,21 @@ struct ConfigFormView: View {
     init(requirePin: Bool, initial: DeviceConfig? = nil, onSaved: @escaping () -> Void = {}) {
         self.requirePin = requirePin
         self.onSaved = onSaved
-        _address = State(initialValue: initial?.address.base.host ?? "")
+        _address = State(initialValue: initial?.address.displayText ?? "")
         _username = State(initialValue: initial?.credentials.username ?? "")
     }
 
     var body: some View {
         Form {
             Section {
-                TextField("Subdominio o dirección (ej. avitec)", text: $address)
+                TextField("Dirección de la tienda", text: $address)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .keyboardType(.URL)
             } header: {
                 Text("Tienda")
             } footer: {
-                Text("Si escribe solo el subdominio se usa https://<subdominio>.\(StoreAddress.defaultDomain)")
+                Text("Ej.: soluticgt.com/demo o avitec")
             }
             Section("Usuario del POS") {
                 TextField("Usuario", text: $username)

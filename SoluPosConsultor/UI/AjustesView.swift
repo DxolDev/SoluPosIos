@@ -11,7 +11,7 @@ struct AjustesView: View {
             Form {
                 Section("Tienda") {
                     if let config = model.config {
-                        LabeledContent("Dirección", value: config.address.base.host ?? "")
+                        LabeledContent("Dirección", value: config.address.displayText)
                         LabeledContent("Usuario", value: config.credentials.username)
                     }
                     NavigationLink("Cambiar tienda, usuario o contraseña") {

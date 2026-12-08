@@ -101,6 +101,19 @@ final class PosEndpointsTests: XCTestCase {
                        "https://avitec.soluticgt.com/index.php/items/item_search?term=ma%C3%ADz%20%26%20sal")
     }
 
+    func testLasRutasConservanLaRutaDeLaTienda() {
+        let demo = URL(string: "https://soluticgt.com/demo")!
+        XCTAssertEqual(PosEndpoints.loginRequest(base: demo, username: "u", password: "p").url?.absoluteString,
+                       "https://soluticgt.com/demo/index.php/login")
+        XCTAssertEqual(PosEndpoints.searchRequest(base: demo, term: "806").url?.absoluteString,
+                       "https://soluticgt.com/demo/index.php/items/item_search?term=806")
+    }
+
+    func testRedireccionAlLoginConContinueEsSesionCaducada() {
+        XCTAssertTrue(PosEndpoints.isLoginPage(response(
+            "https://soluticgt.com/demo/index.php/login?continue=items%2Fitem_search", "")))
+    }
+
     func testTerminosPorCodigo() {
         XCTAssertEqual(PosEndpoints.searchTerms(for: .byId(187)), ["187"])
         XCTAssertEqual(PosEndpoints.searchTerms(for: .byNumber(["011418218703", "0011418218703"])),
