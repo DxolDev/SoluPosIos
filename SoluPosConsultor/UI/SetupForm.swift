@@ -32,11 +32,17 @@ enum SetupForm {
         let user = username.trimmingCharacters(in: .whitespacesAndNewlines)
         if user.isEmpty { return .failure(.missingUsername) }
         if password.isEmpty { return .failure(.missingPassword) }
-        if requirePin {
-            if !PinCrypto.isValidFormat(pin) { return .failure(.invalidPin) }
-            if pin != pinConfirmation { return .failure(.pinMismatch) }
-        }
+        if requirePin, let error = validatePin(pin, confirmation: pinConfirmation) { return .failure(error) }
         return .success(DeviceConfig(address: parsed, credentials: PosCredentials(username: user, password: password)))
+    }
+}
+
+extension SetupForm {
+    /// nil si el PIN sirve; también se usa al cambiar el PIN en Ajustes.
+    static func validatePin(_ pin: String, confirmation: String) -> SetupError? {
+        if !PinCrypto.isValidFormat(pin) { return .invalidPin }
+        if pin != confirmation { return .pinMismatch }
+        return nil
     }
 }
 

@@ -10,7 +10,6 @@ struct PriceResultSheet: View {
     let result: LookupResult
     let today: LocalDate
     let onClose: () -> Void
-    let onScanAnother: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -24,16 +23,10 @@ struct PriceResultSheet: View {
                 }
             }
             Spacer(minLength: 8)
-            HStack(spacing: 12) {
-                Button(action: onClose) {
-                    Text("Cerrar").frame(maxWidth: .infinity).padding(.vertical, 12)
-                        .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.brandBlue))
-                }
-                Button(action: onScanAnother) {
-                    Text("Escanear otro").frame(maxWidth: .infinity).padding(.vertical, 12)
-                        .background(Color.brandBlue).foregroundStyle(.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 24))
-                }
+            Button(action: onClose) {
+                Text("Consultar otro").frame(maxWidth: .infinity).padding(.vertical, 12)
+                    .background(Color.brandBlue).foregroundStyle(.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 24))
             }
             .font(.system(size: 15, weight: .medium))
         }
