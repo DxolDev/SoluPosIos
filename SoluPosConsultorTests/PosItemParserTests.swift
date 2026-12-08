@@ -2,68 +2,81 @@ import XCTest
 @testable import SoluPosConsultor
 
 final class PosItemParserTests: XCTestCase {
-    private func parse(_ json: String) -> [PriceInfo]? { PosItemParser.parse(Data(json.utf8)) }
+    private func search(_ json: String) -> [SearchCandidate]? { PosItemParser.parseSearch(Data(json.utf8)) }
+    private func info(_ json: String) -> ItemInfo? { PosItemParser.parseInfo(Data(json.utf8)) }
     private func dec(_ s: String) -> Decimal { Decimal(string: s)! }
 
-    func testCamposPrincipalesComoTexto() {
-        let items = parse(#"[{"item_id":"187","name":"Maíz","item_number":"806","unit_price":"187.50","quantity":"12.00"}]"#)
-        XCTAssertEqual(items, [PriceInfo(itemId: 187, itemNumber: "806", name: "Maíz",
-                                         regularPrice: dec("187.50"), quantity: dec("12"))])
+    // MARK: item_search: solo id, número y existencia
+
+    func testBusquedaRealDaIdNumeroYExistencia() {
+        XCTAssertEqual(search(PosFixtures.searchStanley),
+                       [SearchCandidate(itemId: 76, itemNumber: "076174928068", quantity: 100)])
+        XCTAssertEqual(search(PosFixtures.searchMaiz),
+                       [SearchCandidate(itemId: 187, itemNumber: nil, quantity: 2360)])
     }
 
-    func testCamposAlternativosValueLabelPrice() {
-        let items = parse(#"[{"value":5,"label":"Tabcin","price":10}]"#)
-        XCTAssertEqual(items, [PriceInfo(itemId: 5, itemNumber: nil, name: "Tabcin", regularPrice: 10)])
+    func testBusquedaDescartaElementosSinValue() {
+        XCTAssertEqual(search(#"[{"label":"x"},"suelto",{"value":"9","quantity":"-1"}]"#),
+                       [SearchCandidate(itemId: 9, itemNumber: nil, quantity: -1)])
     }
 
-    func testCampoIdAlternativo() {
-        XCTAssertEqual(parse(#"[{"id":9,"name":"X","unit_price":1}]"#)?.first?.itemId, 9)
+    func testBusquedaQueNoEsUnaListaDevuelveNil() {
+        XCTAssertNil(search("<html><body>Inicio</body></html>"))
+        XCTAssertNil(search(PosFixtures.infoMaiz))
+        XCTAssertEqual(search("[]"), [])
     }
 
-    func testPrecioNumericoNoPierdePrecision() {
-        XCTAssertEqual(parse(#"[{"item_id":1,"name":"X","unit_price":19.99}]"#)?.first?.regularPrice, dec("19.99"))
+    // MARK: get_info: nombre y precios, sin costo
+
+    func testDetalleRealIgnoraElCosto() {
+        XCTAssertEqual(info(PosFixtures.infoMaiz),
+                       .found(ItemDetail(itemId: 187, itemNumber: nil, name: "Maiz", regularPrice: 210)))
     }
 
-    func testNumeroDeArticuloNumericoOVacio() {
-        XCTAssertEqual(parse(#"[{"item_id":1,"name":"X","unit_price":1,"item_number":806}]"#)?.first?.itemNumber, "806")
-        XCTAssertNil(parse(#"[{"item_id":1,"name":"X","unit_price":1,"item_number":""}]"#)?.first?.itemNumber)
+    func testDetalleConOferta() {
+        guard case .found(let d) = info(PosFixtures.infoStanley) else { return XCTFail() }
+        XCTAssertEqual(d.regularPrice, 410)
+        XCTAssertEqual(d.promoPrice, 380)
+        XCTAssertEqual(d.promoStart, LocalDate(year: 2026, month: 12, day: 1))
+        XCTAssertEqual(d.promoEnd, LocalDate(year: 2026, month: 12, day: 31))
     }
 
-    func testSeDescartanElementosSinIdNombreOPrecio() {
-        let items = parse(#"""
-        [{"name":"Sin id","unit_price":1},
-         {"item_id":2,"unit_price":1},
-         {"item_id":3,"name":"   ","unit_price":1},
-         {"item_id":4,"name":"Sin precio"},
-         {"item_id":5,"name":"Precio raro","unit_price":"abc"},
-         "texto suelto",
-         {"item_id":6,"name":"Bueno","unit_price":"2"}]
-        """#)
-        XCTAssertEqual(items?.map(\.itemId), [6])
+    func testIdInexistenteOBorradoEsNoEncontrado() {
+        XCTAssertEqual(info(PosFixtures.infoMissing), .missing)
+        XCTAssertEqual(info(PosFixtures.infoDeleted), .missing)
     }
 
-    func testExistenciaNegativaEsAgotado() {
-        XCTAssertEqual(parse(#"[{"item_id":1,"name":"X","unit_price":1,"quantity":"-1"}]"#)?.first?.available, false)
-        XCTAssertNil(parse(#"[{"item_id":1,"name":"X","unit_price":1}]"#)?.first?.available)
+    func testFechaCeroNoCuenta() {
+        guard case .found(let d) = info(#"{"item_id":"1","name":"X","unit_price":"2","promo_price":"1","start_date":"0000-00-00","deleted":"0"}"#)
+        else { return XCTFail() }
+        XCTAssertNil(d.promoStart)
     }
 
-    func testOfertaConFechas() {
-        let info = parse(#"[{"item_id":1,"name":"X","unit_price":"20","promo_price":"15","start_date":"2026-11-01","end_date":"2026-11-30 23:59:59"}]"#)?.first
-        XCTAssertEqual(info?.promoPrice, 15)
-        XCTAssertEqual(info?.promoStart, LocalDate(year: 2026, month: 11, day: 1))
-        XCTAssertEqual(info?.promoEnd, LocalDate(year: 2026, month: 11, day: 30))
+    func testDetalleQueNoEsUnObjetoDevuelveNil() {
+        XCTAssertNil(info("<html>Error</html>"))
+        XCTAssertNil(info(PosFixtures.searchMaiz))
     }
 
-    func testFechaVaciaOCeroNoCuenta() {
-        let info = parse(#"[{"item_id":1,"name":"X","unit_price":"20","promo_price":"15","start_date":"0000-00-00","end_date":null}]"#)?.first
-        XCTAssertNil(info?.promoStart)
-        XCTAssertNil(info?.promoEnd)
+    func testPrecioConTextoRaroNoEsUnDetalleValido() {
+        XCTAssertNil(info(#"{"item_id":"1","name":"X","unit_price":"12abc","deleted":"0"}"#))
     }
 
-    func testRespuestaQueNoEsUnaListaDevuelveNil() {
-        XCTAssertNil(parse("<html><body>Inicio</body></html>"))
-        XCTAssertNil(parse(#"{"item_id":1}"#))
-        XCTAssertEqual(parse("[]"), [])
+    // MARK: Unión de las dos respuestas
+
+    func testPrecioDeGetInfoYExistenciaDeLaBusqueda() {
+        let detail = ItemDetail(itemId: 187, itemNumber: nil, name: "Maiz", regularPrice: 210)
+        let price = detail.priceInfo(quantity: -1)
+        XCTAssertEqual(price, PriceInfo(itemId: 187, itemNumber: nil, name: "Maiz", regularPrice: 210, quantity: -1))
+        XCTAssertEqual(price.available, false)
+        XCTAssertNil(detail.priceInfo(quantity: nil).available)
+    }
+
+    func testResolverCoincideExactoSobreCandidatos() {
+        // "806" devolvió el artículo 76 porque su número contiene 806: no es coincidencia.
+        let stanley = SearchCandidate(itemId: 76, itemNumber: "076174928068", quantity: 100)
+        XCTAssertEqual(LookupResolver.match(.byNumber(["806"]), candidates: [stanley]), .none)
+        XCTAssertEqual(LookupResolver.match(.byNumber(["076174928068", "0076174928068"]), candidates: [stanley]),
+                       .unique(stanley))
     }
 }
 
@@ -112,6 +125,12 @@ final class PosEndpointsTests: XCTestCase {
     func testRedireccionAlLoginConContinueEsSesionCaducada() {
         XCTAssertTrue(PosEndpoints.isLoginPage(response(
             "https://soluticgt.com/demo/index.php/login?continue=items%2Fitem_search", "")))
+    }
+
+    func testDetalleUsaGetInfoConElId() {
+        let demo = URL(string: "https://soluticgt.com/demo")!
+        XCTAssertEqual(PosEndpoints.infoRequest(base: demo, id: 187).url?.absoluteString,
+                       "https://soluticgt.com/demo/index.php/items/get_info/187")
     }
 
     func testTerminosPorCodigo() {

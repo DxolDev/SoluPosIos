@@ -41,8 +41,14 @@ struct LocalDate: Comparable, Hashable {
     }
 }
 
+/// Lo mínimo para decidir si un artículo corresponde a un código.
+protocol CatalogItem {
+    var itemId: Int64 { get }
+    var itemNumber: String? { get }
+}
+
 /// Lo único que la app necesita saber de un producto; nada de costos ni proveedores.
-struct PriceInfo: Equatable {
+struct PriceInfo: Equatable, CatalogItem {
     let itemId: Int64
     let itemNumber: String?
     let name: String

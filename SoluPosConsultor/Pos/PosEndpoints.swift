@@ -19,6 +19,13 @@ enum PosEndpoints {
     static let searchPath = "index.php/items/item_search"
     static let searchTermField = "term"
 
+    // MARK: Detalle de un artículo (objeto JSON con nombre y precios)
+    static let infoPath = "index.php/items/get_info"
+
+    /// Por nombre se piden como máximo estos detalles, y hasta 4 a la vez.
+    static let maxNameResults = 15
+    static let maxParallelDetails = 4
+
     static let timeoutSeconds: TimeInterval = 15
 
     /// Sesión caducada o login rechazado: la tienda llevó al formulario de login.
@@ -54,6 +61,14 @@ enum PosEndpoints {
         return request
     }
 
+    static func infoRequest(base: URL, id: Int64) -> URLRequest {
+        var request = URLRequest(url: base.appendingPathComponent(infoPath).appendingPathComponent(String(id)),
+                                 timeoutInterval: timeoutSeconds)
+        request.httpMethod = "GET"
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        return request
+    }
+
     /// Términos de búsqueda para un código: el id sin ceros o cada variante del número.
     static func searchTerms(for query: CodeQuery) -> [String] {
         switch query {
@@ -78,9 +93,37 @@ enum PosEndpoints {
     }
 }
 
-/// Convierte la respuesta JSON de la búsqueda en `PriceInfo`, una sola vez y
-/// aquí. Es tolerante: acepta nombres de campo alternativos y descarta el
-/// elemento al que le falte id, nombre o precio.
+/// Elemento de `item_search`: identifica el artículo y trae su existencia.
+/// Su `label` no se usa: mezcla número, nombre y precio en un solo texto.
+struct SearchCandidate: Equatable, CatalogItem {
+    let itemId: Int64
+    let itemNumber: String?
+    let quantity: Decimal?
+}
+
+/// Datos de `get_info` que la app usa: nombre y precios. Nada de costos.
+struct ItemDetail: Equatable {
+    let itemId: Int64
+    let itemNumber: String?
+    let name: String
+    let regularPrice: Decimal
+    var promoPrice: Decimal? = nil
+    var promoStart: LocalDate? = nil
+    var promoEnd: LocalDate? = nil
+
+    /// La existencia viene de `item_search`; `get_info` no la trae.
+    func priceInfo(quantity: Decimal?) -> PriceInfo {
+        PriceInfo(itemId: itemId, itemNumber: itemNumber, name: name, regularPrice: regularPrice,
+                  promoPrice: promoPrice, promoStart: promoStart, promoEnd: promoEnd, quantity: quantity)
+    }
+}
+
+enum ItemInfo: Equatable {
+    case found(ItemDetail)
+    /// El id no existe (nombre vacío) o el artículo está borrado.
+    case missing
+}
+
 enum PosItemParser {
     private static let idFields = ["item_id", "value", "id"]
     private static let nameFields = ["name", "label"]
@@ -90,6 +133,39 @@ enum PosItemParser {
     private static let promoStartField = "start_date"
     private static let promoEndField = "end_date"
     private static let quantityField = "quantity"
+    private static let searchIdField = "value"
+    private static let infoIdField = "item_id"
+    private static let nameField = "name"
+    private static let priceField = "unit_price"
+    private static let deletedField = "deleted"
+
+    /// `item_search`: nil si la respuesta no es un array JSON.
+    static func parseSearch(_ data: Data) -> [SearchCandidate]? {
+        guard let array = (try? JSONSerialization.jsonObject(with: data)) as? [Any] else { return nil }
+        return array.compactMap { element in
+            guard let json = element as? [String: Any],
+                  let id = json[searchIdField].flatMap(int64) else { return nil }
+            return SearchCandidate(itemId: id,
+                                   itemNumber: json[numberField].flatMap(text),
+                                   quantity: json[quantityField].flatMap(decimal))
+        }
+    }
+
+    /// `get_info/{id}`: nil si la respuesta no es un objeto JSON o el precio no se entiende.
+    static func parseInfo(_ data: Data) -> ItemInfo? {
+        guard let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return nil }
+        guard let name = json[nameField].flatMap(text),
+              json[deletedField].flatMap(text) != "1" else { return .missing }
+        guard let id = json[infoIdField].flatMap(int64),
+              let price = json[priceField].flatMap(decimal) else { return nil }
+        return .found(ItemDetail(itemId: id,
+                                 itemNumber: json[numberField].flatMap(text),
+                                 name: name,
+                                 regularPrice: price,
+                                 promoPrice: json[promoPriceField].flatMap(decimal),
+                                 promoStart: json[promoStartField].flatMap(date),
+                                 promoEnd: json[promoEndField].flatMap(date)))
+    }
 
     /// nil si la respuesta no es un array JSON.
     static func parse(_ data: Data) -> [PriceInfo]? {
