@@ -1,0 +1,518 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0A3A4998AC6D56DB07634354 /* PinCryptoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125A0516E64E4AF161419CBA /* PinCryptoTests.swift */; };
+		10AF7BB37B55052C120BA422 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AC23FE4974F6212C5000D245 /* Assets.xcassets */; };
+		25922E52C1D1BCC6E64F1790 /* ContinuousScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6F243F35A410C975989AC44 /* ContinuousScanner.swift */; };
+		41C7D60E47D429A92F5E7346 /* CredentialStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15D0E43416971816C2880EE1 /* CredentialStore.swift */; };
+		4590A14F7A6A93FDB774CB14 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E6234950F41A323E4DEA33A7 /* PrivacyInfo.xcprivacy */; };
+		4AD19CC5EBED728828A5FD0E /* KioskPinStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECFCE5B5249DDC78BC9AE5B2 /* KioskPinStore.swift */; };
+		50F631C958835A250F333262 /* LookupResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9DC8AB2D33DE2FD112EDCBF /* LookupResolver.swift */; };
+		67012F3EC0208CB8E3BADAE9 /* ScanAndFormatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00CD720CC78C49D6C1796A97 /* ScanAndFormatTests.swift */; };
+		68770DDCF15B48A816C62039 /* ScanStabilizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBE3E0ECF0E929514BB39BF /* ScanStabilizer.swift */; };
+		697DFC5D65F835FF69C5C88A /* PriceModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83C705AA3223BC9226131123 /* PriceModels.swift */; };
+		760F43B633A210A257D8D74B /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5DF079A080914A6C2DCD09C /* Theme.swift */; };
+		78A4E5D02428526A01F59339 /* PriceFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF6003F1A34C27CED7A04CCE /* PriceFormat.swift */; };
+		8581E40E0B82088D511EF6D3 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5829D1CBEDBDC866C212BFB1 /* Keychain.swift */; };
+		A57C816D6613CEC5E81C585B /* PriceLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD9885183D551810CF545C09 /* PriceLogicTests.swift */; };
+		C984D600E77A9E696F813A9B /* CodeInterpreter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 765730ED50E4C48D92DDB1B2 /* CodeInterpreter.swift */; };
+		CE01FF96252F360A1EC8BE14 /* ConsultorApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B02F2DAB603AE8D469AB88ED /* ConsultorApp.swift */; };
+		DB4D1B10D1E075DEC623B182 /* PinCrypto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2946CCD9347807B75B8A7C7B /* PinCrypto.swift */; };
+		F4DF82184317A36B65EB9E92 /* CodeInterpreterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44A9239A6E9EB601EA2E8D90 /* CodeInterpreterTests.swift */; };
+		F9E86ACDCBA06F6418919547 /* PriceResultSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEFC390EAD3E13DD8AE549C2 /* PriceResultSheet.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		B3CD257C0E8F9BDA0FF35FB0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0C6C7807993764A869745318 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0BC31AA6F32D90865B0E535A;
+			remoteInfo = SoluPosConsultor;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		00CD720CC78C49D6C1796A97 /* ScanAndFormatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanAndFormatTests.swift; sourceTree = "<group>"; };
+		125A0516E64E4AF161419CBA /* PinCryptoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinCryptoTests.swift; sourceTree = "<group>"; };
+		15D0E43416971816C2880EE1 /* CredentialStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialStore.swift; sourceTree = "<group>"; };
+		1637654DE19E4EA6D9F13E88 /* SoluPosConsultor.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SoluPosConsultor.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2946CCD9347807B75B8A7C7B /* PinCrypto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinCrypto.swift; sourceTree = "<group>"; };
+		44A9239A6E9EB601EA2E8D90 /* CodeInterpreterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeInterpreterTests.swift; sourceTree = "<group>"; };
+		5829D1CBEDBDC866C212BFB1 /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
+		765730ED50E4C48D92DDB1B2 /* CodeInterpreter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeInterpreter.swift; sourceTree = "<group>"; };
+		7FBE3E0ECF0E929514BB39BF /* ScanStabilizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanStabilizer.swift; sourceTree = "<group>"; };
+		815A17BADC59C989A6074515 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		83C705AA3223BC9226131123 /* PriceModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceModels.swift; sourceTree = "<group>"; };
+		AC23FE4974F6212C5000D245 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B02F2DAB603AE8D469AB88ED /* ConsultorApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsultorApp.swift; sourceTree = "<group>"; };
+		B5DF079A080914A6C2DCD09C /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		B9DC8AB2D33DE2FD112EDCBF /* LookupResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookupResolver.swift; sourceTree = "<group>"; };
+		BD9885183D551810CF545C09 /* PriceLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceLogicTests.swift; sourceTree = "<group>"; };
+		C6F243F35A410C975989AC44 /* ContinuousScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContinuousScanner.swift; sourceTree = "<group>"; };
+		CF6003F1A34C27CED7A04CCE /* PriceFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceFormat.swift; sourceTree = "<group>"; };
+		DA8F1505AAAC840AA4578461 /* SoluPosConsultorTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SoluPosConsultorTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E6234950F41A323E4DEA33A7 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		ECFCE5B5249DDC78BC9AE5B2 /* KioskPinStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KioskPinStore.swift; sourceTree = "<group>"; };
+		EEFC390EAD3E13DD8AE549C2 /* PriceResultSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceResultSheet.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		27C213C3CDB10E4A6019BBC4 /* SoluPosConsultor */ = {
+			isa = PBXGroup;
+			children = (
+				AC23FE4974F6212C5000D245 /* Assets.xcassets */,
+				815A17BADC59C989A6074515 /* Info.plist */,
+				E6234950F41A323E4DEA33A7 /* PrivacyInfo.xcprivacy */,
+				EC4A36973E6391AA2F8C4E23 /* App */,
+				F3C3F840A1C2CF2BB757CCA9 /* Catalog */,
+				FEA0A3B382AD5171F9B216D1 /* Security */,
+			);
+			path = SoluPosConsultor;
+			sourceTree = "<group>";
+		};
+		302FE6FD0D67E1DAE1D831FE /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1637654DE19E4EA6D9F13E88 /* SoluPosConsultor.app */,
+				DA8F1505AAAC840AA4578461 /* SoluPosConsultorTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		6C9763C5DE84AB2B9E2C336D /* SoluPosConsultorTests */ = {
+			isa = PBXGroup;
+			children = (
+				44A9239A6E9EB601EA2E8D90 /* CodeInterpreterTests.swift */,
+				125A0516E64E4AF161419CBA /* PinCryptoTests.swift */,
+				BD9885183D551810CF545C09 /* PriceLogicTests.swift */,
+				00CD720CC78C49D6C1796A97 /* ScanAndFormatTests.swift */,
+			);
+			path = SoluPosConsultorTests;
+			sourceTree = "<group>";
+		};
+		829CB94C33AF2181D3F1DF74 = {
+			isa = PBXGroup;
+			children = (
+				27C213C3CDB10E4A6019BBC4 /* SoluPosConsultor */,
+				6C9763C5DE84AB2B9E2C336D /* SoluPosConsultorTests */,
+				302FE6FD0D67E1DAE1D831FE /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		EC4A36973E6391AA2F8C4E23 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				B02F2DAB603AE8D469AB88ED /* ConsultorApp.swift */,
+				B5DF079A080914A6C2DCD09C /* Theme.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		F3C3F840A1C2CF2BB757CCA9 /* Catalog */ = {
+			isa = PBXGroup;
+			children = (
+				765730ED50E4C48D92DDB1B2 /* CodeInterpreter.swift */,
+				C6F243F35A410C975989AC44 /* ContinuousScanner.swift */,
+				B9DC8AB2D33DE2FD112EDCBF /* LookupResolver.swift */,
+				CF6003F1A34C27CED7A04CCE /* PriceFormat.swift */,
+				83C705AA3223BC9226131123 /* PriceModels.swift */,
+				EEFC390EAD3E13DD8AE549C2 /* PriceResultSheet.swift */,
+				7FBE3E0ECF0E929514BB39BF /* ScanStabilizer.swift */,
+			);
+			path = Catalog;
+			sourceTree = "<group>";
+		};
+		FEA0A3B382AD5171F9B216D1 /* Security */ = {
+			isa = PBXGroup;
+			children = (
+				15D0E43416971816C2880EE1 /* CredentialStore.swift */,
+				5829D1CBEDBDC866C212BFB1 /* Keychain.swift */,
+				ECFCE5B5249DDC78BC9AE5B2 /* KioskPinStore.swift */,
+				2946CCD9347807B75B8A7C7B /* PinCrypto.swift */,
+			);
+			path = Security;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0BC31AA6F32D90865B0E535A /* SoluPosConsultor */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B742618D43DFD530E5425017 /* Build configuration list for PBXNativeTarget "SoluPosConsultor" */;
+			buildPhases = (
+				8D355B0D7C99AB84BAD91858 /* Sources */,
+				819CE62E3CE4BD2C081E952A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SoluPosConsultor;
+			packageProductDependencies = (
+			);
+			productName = SoluPosConsultor;
+			productReference = 1637654DE19E4EA6D9F13E88 /* SoluPosConsultor.app */;
+			productType = "com.apple.product-type.application";
+		};
+		8D8D8652CFF384EA0BCE6E3C /* SoluPosConsultorTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E651EADAB90446F116B472F0 /* Build configuration list for PBXNativeTarget "SoluPosConsultorTests" */;
+			buildPhases = (
+				362E1468BA2B8AB9AD65C5A3 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				36DED384E8DD79A47584B8DD /* PBXTargetDependency */,
+			);
+			name = SoluPosConsultorTests;
+			packageProductDependencies = (
+			);
+			productName = SoluPosConsultorTests;
+			productReference = DA8F1505AAAC840AA4578461 /* SoluPosConsultorTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		0C6C7807993764A869745318 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					0BC31AA6F32D90865B0E535A = {
+						DevelopmentTeam = SW4UL7W5X4;
+						ProvisioningStyle = Automatic;
+					};
+					8D8D8652CFF384EA0BCE6E3C = {
+						DevelopmentTeam = SW4UL7W5X4;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 5E740F6578E0E4216586CDBF /* Build configuration list for PBXProject "SoluPosConsultor" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 829CB94C33AF2181D3F1DF74;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 302FE6FD0D67E1DAE1D831FE /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				0BC31AA6F32D90865B0E535A /* SoluPosConsultor */,
+				8D8D8652CFF384EA0BCE6E3C /* SoluPosConsultorTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		819CE62E3CE4BD2C081E952A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				10AF7BB37B55052C120BA422 /* Assets.xcassets in Resources */,
+				4590A14F7A6A93FDB774CB14 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		362E1468BA2B8AB9AD65C5A3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F4DF82184317A36B65EB9E92 /* CodeInterpreterTests.swift in Sources */,
+				0A3A4998AC6D56DB07634354 /* PinCryptoTests.swift in Sources */,
+				A57C816D6613CEC5E81C585B /* PriceLogicTests.swift in Sources */,
+				67012F3EC0208CB8E3BADAE9 /* ScanAndFormatTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8D355B0D7C99AB84BAD91858 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C984D600E77A9E696F813A9B /* CodeInterpreter.swift in Sources */,
+				CE01FF96252F360A1EC8BE14 /* ConsultorApp.swift in Sources */,
+				25922E52C1D1BCC6E64F1790 /* ContinuousScanner.swift in Sources */,
+				41C7D60E47D429A92F5E7346 /* CredentialStore.swift in Sources */,
+				8581E40E0B82088D511EF6D3 /* Keychain.swift in Sources */,
+				4AD19CC5EBED728828A5FD0E /* KioskPinStore.swift in Sources */,
+				50F631C958835A250F333262 /* LookupResolver.swift in Sources */,
+				DB4D1B10D1E075DEC623B182 /* PinCrypto.swift in Sources */,
+				78A4E5D02428526A01F59339 /* PriceFormat.swift in Sources */,
+				697DFC5D65F835FF69C5C88A /* PriceModels.swift in Sources */,
+				F9E86ACDCBA06F6418919547 /* PriceResultSheet.swift in Sources */,
+				68770DDCF15B48A816C62039 /* ScanStabilizer.swift in Sources */,
+				760F43B633A210A257D8D74B /* Theme.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		36DED384E8DD79A47584B8DD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0BC31AA6F32D90865B0E535A /* SoluPosConsultor */;
+			targetProxy = B3CD257C0E8F9BDA0FF35FB0 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		02F0A0352BAA4F7839395EAF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		2930ED5F4D27C5D7D6CE81B9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = SW4UL7W5X4;
+				INFOPLIST_FILE = SoluPosConsultor/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.solupos.consultor;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		2FE3410A28897C92DC3951A6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		577ABF9C2249BE8BF0396596 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = SW4UL7W5X4;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.solupos.consultor.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SoluPosConsultor.app/SoluPosConsultor";
+			};
+			name = Release;
+		};
+		901CC441B7B6A59BBE9ED923 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = SW4UL7W5X4;
+				INFOPLIST_FILE = SoluPosConsultor/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.solupos.consultor;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		D700FB5DB9E37DCF1311B598 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = SW4UL7W5X4;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.solupos.consultor.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SoluPosConsultor.app/SoluPosConsultor";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		5E740F6578E0E4216586CDBF /* Build configuration list for PBXProject "SoluPosConsultor" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2FE3410A28897C92DC3951A6 /* Debug */,
+				02F0A0352BAA4F7839395EAF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B742618D43DFD530E5425017 /* Build configuration list for PBXNativeTarget "SoluPosConsultor" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				901CC441B7B6A59BBE9ED923 /* Debug */,
+				2930ED5F4D27C5D7D6CE81B9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E651EADAB90446F116B472F0 /* Build configuration list for PBXNativeTarget "SoluPosConsultorTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D700FB5DB9E37DCF1311B598 /* Debug */,
+				577ABF9C2249BE8BF0396596 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 0C6C7807993764A869745318 /* Project object */;
+}
