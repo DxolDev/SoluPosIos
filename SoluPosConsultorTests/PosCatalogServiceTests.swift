@@ -1,5 +1,21 @@
 import XCTest
+import ImageIO
+import UniformTypeIdentifiers
 @testable import SoluPosConsultor
+
+/// PNG de prueba del tamaño pedido.
+private func pngData(width: Int, height: Int) -> Data {
+    let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                            space: CGColorSpaceCreateDeviceRGB(),
+                            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    context.setFillColor(red: 0.1, green: 0.4, blue: 0.75, alpha: 1)
+    context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+    let data = NSMutableData()
+    let dest = CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil)!
+    CGImageDestinationAddImage(dest, context.makeImage()!, nil)
+    CGImageDestinationFinalize(dest)
+    return data as Data
+}
 
 /// Tienda falsa: responde según el método y la ruta. Cada ruta tiene una cola
 /// de respuestas; la última se repite. Guarda lo que se pidió, en orden.
@@ -243,6 +259,66 @@ final class PosCatalogServiceTests: XCTestCase {
         let pos = FakePos([:])
         let r = await service(pos).lookup(.unrecognized)
         XCTAssertEqual(r, .unrecognized)
+        XCTAssertTrue(pos.trace.isEmpty)
+    }
+
+    // MARK: Imagen del producto
+
+    private let image18 = "GET app_files/view_cacheable/18"
+    private var conImagen: PriceInfo {
+        var info = maiz
+        info.imageId = "18"
+        return info
+    }
+    private func imageReply(_ data: Data, type: String? = "image/png", status: Int = 200) -> Result<HttpResponse, Error> {
+        .success(HttpResponse(status: status, finalURL: base, body: data, contentType: type))
+    }
+
+    func testImagenSeDescargaYSeReduce() async throws {
+        let pos = FakePos([image18: [imageReply(pngData(width: 2000, height: 1000))]])
+        let loaded = await service(pos).image(for: conImagen)
+        let image = try XCTUnwrap(loaded)
+        XCTAssertLessThanOrEqual(max(image.width, image.height), ProductImage.maxPixelSize)
+        XCTAssertEqual(image.width, 2 * image.height)
+        XCTAssertEqual(pos.trace, [image18])
+    }
+
+    func testImagenSin401IniciaSesionUnaVezYReintenta() async {
+        let pos = FakePos([image18: [imageReply(Data(), type: nil, status: 401), imageReply(pngData(width: 40, height: 30))],
+                           login: [homePage]])
+        let image = await service(pos).image(for: conImagen)
+        XCTAssertEqual(image?.width, 40)
+        XCTAssertEqual(pos.trace, [image18, login, image18])
+    }
+
+    func testImagenInexistenteDaNil() async {
+        let pos = FakePos([image18: [imageReply(Data("<html>".utf8), type: "text/html", status: 405)]])
+        let image = await service(pos).image(for: conImagen)
+        XCTAssertNil(image)
+    }
+
+    func testRespuestaHtmlNoEsImagen() async {
+        let pos = FakePos([image18: [imageReply(pngData(width: 4, height: 4), type: "text/html")]])
+        let image = await service(pos).image(for: conImagen)
+        XCTAssertNil(image)
+    }
+
+    func testBytesQueNoDecodificanDanNil() async {
+        let pos = FakePos([image18: [imageReply(Data("no es imagen".utf8), type: "image/jpeg")]])
+        let image = await service(pos).image(for: conImagen)
+        XCTAssertNil(image)
+    }
+
+    func testSinRedLaImagenDaNil() async {
+        let pos = FakePos([image18: [networkError(.timedOut)]])
+        let image = await service(pos).image(for: conImagen)
+        XCTAssertNil(image)
+    }
+
+    func testSinImagenNoSeConsultaLaTienda() async {
+        let pos = FakePos([:])
+        let image = await service(pos).image(for: maiz)
+        XCTAssertNil(image)
         XCTAssertTrue(pos.trace.isEmpty)
     }
 

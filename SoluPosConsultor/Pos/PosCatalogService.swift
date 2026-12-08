@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 
 /// Usuario y contraseña del POS. La contraseña nunca se imprime.
 struct PosCredentials: CustomStringConvertible, CustomDebugStringConvertible {
@@ -77,6 +78,14 @@ actor PosCatalogService: CatalogService, LoginChecker {
         }
     }
 
+    /// Con la misma sesión (cookies) que las consultas. Cualquier fallo da nil.
+    func image(for info: PriceInfo) async -> CGImage? {
+        guard let imageId = info.imageId,
+              let response = try? await fetchResponse(PosEndpoints.imageRequest(base: base, imageId: imageId)),
+              PosEndpoints.isImage(response) else { return nil }
+        return ProductImage.decode(response.body)
+    }
+
     // MARK: - Flujo por código
 
     private func resolve(_ query: CodeQuery) async throws -> LookupResult {
@@ -140,19 +149,23 @@ actor PosCatalogService: CatalogService, LoginChecker {
         }
     }
 
-    /// Una petición con a lo sumo un reinicio de sesión.
     private func fetch(_ request: URLRequest) async throws -> Data {
+        try await fetchResponse(request).body
+    }
+
+    /// Una petición con a lo sumo un reinicio de sesión.
+    private func fetchResponse(_ request: URLRequest) async throws -> HttpResponse {
         do {
             let response = try await transport.send(request)
-            if !PosEndpoints.isLoginPage(response) { return response.body }
+            if !PosEndpoints.sessionExpired(response) { return response }
             switch await signIn() {
             case .ok: break
             case .offline: throw PosFailure.offline
             case .invalidCredentials, .storeNotFound, .failure: throw PosFailure.unauthorized
             }
             let retry = try await transport.send(request)
-            if PosEndpoints.isLoginPage(retry) { throw PosFailure.unauthorized }
-            return retry.body
+            if PosEndpoints.sessionExpired(retry) { throw PosFailure.unauthorized }
+            return retry
         } catch {
             throw PosFailure(error)
         }

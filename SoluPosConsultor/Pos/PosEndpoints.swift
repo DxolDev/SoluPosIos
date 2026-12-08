@@ -23,6 +23,8 @@ import Foundation
 //   promo_price, start_date, end_date (o null) y deleted ("0"/"1"). Un id que no
 //   existe da 200 con name "". No trae existencia. Trae cost_price: NO se usa.
 //   main_image_id / image_id: texto ("18") o null si no hay imagen.
+// - GET {base}/index.php/app_files/view_cacheable/{image_id}: 200 image/jpeg
+//   (p. ej. 1200×815, 130 KB). Sin cookie: 401 vacío. Id inexistente: 405 text/html.
 
 enum PosEndpoints {
     // MARK: Inicio de sesión
@@ -40,6 +42,9 @@ enum PosEndpoints {
     static let infoPath = "index.php/items/get_info"
 
     /// Por nombre se piden como máximo estos detalles, y hasta 4 a la vez.
+    // MARK: Foto del artículo (requiere sesión: sin cookie responde 401 vacío)
+    static let imagePath = "index.php/app_files/view_cacheable"
+
     static let maxNameResults = 15
     static let maxParallelDetails = 4
 
@@ -50,6 +55,16 @@ enum PosEndpoints {
         if let path = response.finalURL?.path, path.hasSuffix("/" + loginPath) { return true }
         let html = String(decoding: response.body, as: UTF8.self)
         return html.contains(loginFormMarker)
+    }
+
+    /// Hay que volver a iniciar sesión: página de login o, en las imágenes, 401.
+    static func sessionExpired(_ response: HttpResponse) -> Bool {
+        response.status == 401 || isLoginPage(response)
+    }
+
+    /// Una foto válida: 200 con content-type image/*. Un id inexistente da 405 text/html.
+    static func isImage(_ response: HttpResponse) -> Bool {
+        response.status == 200 && (response.contentType?.lowercased().hasPrefix("image/") ?? false)
     }
 
     /// El login funcionó si la página final ya no muestra el formulario de login.
@@ -83,6 +98,14 @@ enum PosEndpoints {
                                  timeoutInterval: timeoutSeconds)
         request.httpMethod = "GET"
         request.setValue("application/json", forHTTPHeaderField: "Accept")
+        return request
+    }
+
+    static func imageRequest(base: URL, imageId: String) -> URLRequest {
+        var request = URLRequest(url: base.appendingPathComponent(imagePath).appendingPathComponent(imageId),
+                                 timeoutInterval: timeoutSeconds)
+        request.httpMethod = "GET"
+        request.setValue("image/*", forHTTPHeaderField: "Accept")
         return request
     }
 
