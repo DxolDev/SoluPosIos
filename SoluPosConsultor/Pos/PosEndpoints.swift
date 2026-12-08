@@ -22,6 +22,7 @@ import Foundation
 //   Se usan item_id, name, item_number (o null), unit_price ("210.0000000000"),
 //   promo_price, start_date, end_date (o null) y deleted ("0"/"1"). Un id que no
 //   existe da 200 con name "". No trae existencia. Trae cost_price: NO se usa.
+//   main_image_id / image_id: texto ("18") o null si no hay imagen.
 
 enum PosEndpoints {
     // MARK: Inicio de sesión
@@ -117,11 +118,13 @@ struct ItemDetail: Equatable {
     var promoPrice: Decimal? = nil
     var promoStart: LocalDate? = nil
     var promoEnd: LocalDate? = nil
+    var imageId: String? = nil
 
     /// La existencia viene de `item_search`; `get_info` no la trae.
     func priceInfo(quantity: Decimal?) -> PriceInfo {
         PriceInfo(itemId: itemId, itemNumber: itemNumber, name: name, regularPrice: regularPrice,
-                  promoPrice: promoPrice, promoStart: promoStart, promoEnd: promoEnd, quantity: quantity)
+                  promoPrice: promoPrice, promoStart: promoStart, promoEnd: promoEnd, quantity: quantity,
+                  imageId: imageId)
     }
 }
 
@@ -143,6 +146,8 @@ enum PosItemParser {
     private static let nameField = "name"
     private static let priceField = "unit_price"
     private static let deletedField = "deleted"
+    /// La imagen principal y, si falta, la otra.
+    private static let imageFields = ["main_image_id", "image_id"]
 
     /// `item_search`: nil si la respuesta no es un array JSON.
     static func parseSearch(_ data: Data) -> [SearchCandidate]? {
@@ -169,7 +174,8 @@ enum PosItemParser {
                                  regularPrice: price,
                                  promoPrice: json[promoPriceField].flatMap(decimal),
                                  promoStart: json[promoStartField].flatMap(date),
-                                 promoEnd: json[promoEndField].flatMap(date)))
+                                 promoEnd: json[promoEndField].flatMap(date),
+                                 imageId: imageFields.lazy.compactMap { json[$0].flatMap(text) }.first))
     }
 
     /// Texto no vacío; los números se aceptan como texto (item_number numérico).

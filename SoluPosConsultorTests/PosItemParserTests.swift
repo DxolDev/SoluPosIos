@@ -41,6 +41,25 @@ final class PosItemParserTests: XCTestCase {
         XCTAssertEqual(d.promoEnd, LocalDate(year: 2026, month: 12, day: 31))
     }
 
+    func testImagenPrincipalDelArticulo() {
+        guard case .found(let d) = info(PosFixtures.infoWithImage) else { return XCTFail() }
+        XCTAssertEqual(d.imageId, "18")
+    }
+
+    func testSinImagenPrincipalSeUsaImageId() {
+        guard case .found(let d) = info(#"{"item_id":"1","name":"X","unit_price":"2","deleted":"0","main_image_id":null,"image_id":"7"}"#)
+        else { return XCTFail() }
+        XCTAssertEqual(d.imageId, "7")
+    }
+
+    func testSinImagen() {
+        guard case .found(let d) = info(PosFixtures.infoMaiz) else { return XCTFail() }
+        XCTAssertNil(d.imageId)
+        guard case .found(let e) = info(#"{"item_id":"1","name":"X","unit_price":"2","deleted":"0","main_image_id":null,"image_id":null}"#)
+        else { return XCTFail() }
+        XCTAssertNil(e.imageId)
+    }
+
     func testIdInexistenteOBorradoEsNoEncontrado() {
         XCTAssertEqual(info(PosFixtures.infoMissing), .missing)
         XCTAssertEqual(info(PosFixtures.infoDeleted), .missing)
@@ -69,6 +88,9 @@ final class PosItemParserTests: XCTestCase {
         XCTAssertEqual(price, PriceInfo(itemId: 187, itemNumber: nil, name: "Maiz", regularPrice: 210, quantity: -1))
         XCTAssertEqual(price.available, false)
         XCTAssertNil(detail.priceInfo(quantity: nil).available)
+        var withImage = detail
+        withImage.imageId = "18"
+        XCTAssertEqual(withImage.priceInfo(quantity: 1).imageId, "18")
     }
 
     func testResolverCoincideExactoSobreCandidatos() {

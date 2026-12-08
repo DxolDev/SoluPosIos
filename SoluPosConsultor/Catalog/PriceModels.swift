@@ -58,6 +58,8 @@ struct PriceInfo: Equatable, CatalogItem {
     var promoEnd: LocalDate? = nil
     /// Existencia total; nil si no se conoce.
     var quantity: Decimal? = nil
+    /// Imagen del artículo en la tienda; nil si no tiene.
+    var imageId: String? = nil
 
     /// Nombre sin tabulaciones ni espacios sobrantes (la API los trae a veces).
     var displayName: String {
