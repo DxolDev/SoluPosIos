@@ -1,161 +1,277 @@
 import XCTest
 @testable import SoluPosConsultor
 
-/// Transporte falso: devuelve las respuestas en orden y guarda lo que se pidió.
-private final class FakeTransport: HttpTransport {
-    var replies: [Result<HttpResponse, Error>]
-    private(set) var requests: [URLRequest] = []
+/// Tienda falsa: responde según el método y la ruta. Cada ruta tiene una cola
+/// de respuestas; la última se repite. Guarda lo que se pidió, en orden.
+private final class FakePos: HttpTransport, @unchecked Sendable {
+    private let lock = NSLock()
+    private var routes: [String: [Result<HttpResponse, Error>]]
+    private var calls: [String] = []
 
-    init(_ replies: [Result<HttpResponse, Error>]) { self.replies = replies }
+    init(_ routes: [String: [Result<HttpResponse, Error>]]) { self.routes = routes }
+
+    var trace: [String] { lock.withLock { calls } }
 
     func send(_ request: URLRequest) async throws -> HttpResponse {
-        requests.append(request)
-        guard !replies.isEmpty else { throw URLError(.unknown) }
-        return try replies.removeFirst().get()
+        let key = Self.key(request)
+        let reply: Result<HttpResponse, Error> = lock.withLock {
+            calls.append(key)
+            guard var queue = routes[key], !queue.isEmpty else { return .failure(URLError(.badURL)) }
+            let first = queue.count > 1 ? queue.removeFirst() : queue[0]
+            routes[key] = queue
+            return first
+        }
+        return try reply.get()
     }
 
-    /// "GET items/item_search", "POST login"... para comparar el orden.
-    var trace: [String] {
-        requests.map { "\($0.httpMethod ?? "?") \($0.url?.lastPathComponent ?? "")" }
+    /// "GET items/item_search?term=maiz", "GET items/get_info/187", "POST login".
+    static func key(_ request: URLRequest) -> String {
+        let url = request.url!
+        let path = url.path.components(separatedBy: "/index.php/").last ?? url.path
+        return "\(request.httpMethod ?? "?") \(path)" + (url.query.map { "?" + $0 } ?? "")
     }
 }
 
-private let base = URL(string: "https://avitec.soluticgt.com")!
-private let loginURL = base.appendingPathComponent("index.php/login")
-private let homeURL = base.appendingPathComponent("index.php/home")
+private let base = URL(string: "https://soluticgt.com/demo")!
 
-private func json(_ body: String) -> Result<HttpResponse, Error> {
-    .success(HttpResponse(status: 200, finalURL: base.appendingPathComponent("index.php/items/item_search"),
-                          body: Data(body.utf8)))
+private func ok(_ body: String) -> Result<HttpResponse, Error> {
+    .success(HttpResponse(status: 200, finalURL: base.appendingPathComponent("index.php/items"), body: Data(body.utf8)))
 }
-private let loginPage: Result<HttpResponse, Error> =
-    .success(HttpResponse(status: 200, finalURL: loginURL, body: Data(#"<form id="loginform">"#.utf8)))
-private let homePage: Result<HttpResponse, Error> =
-    .success(HttpResponse(status: 200, finalURL: homeURL, body: Data("<html>Inicio</html>".utf8)))
+/// Sin sesión, la tienda redirige (307) a login?continue=... y muestra el formulario.
+private let loginPage: Result<HttpResponse, Error> = .success(HttpResponse(
+    status: 200, finalURL: URL(string: "https://soluticgt.com/demo/index.php/login?continue=items")!,
+    body: Data(#"<form id="loginform">El usuario o la contraseña no parecen ser válidos"#.utf8)))
+/// Login correcto: 303 a home/index/1, ya sin formulario.
+private let homePage: Result<HttpResponse, Error> = .success(HttpResponse(
+    status: 200, finalURL: base.appendingPathComponent("index.php/home/index/1"), body: Data("<html>Inicio</html>".utf8)))
 private func networkError(_ code: URLError.Code) -> Result<HttpResponse, Error> { .failure(URLError(code)) }
 
-private let maiz = #"[{"item_id":187,"name":"Maíz","unit_price":"187.50","quantity":3}]"#
+private let searchMaiz = "GET items/item_search?term=maiz"
+private let infoMaiz = "GET items/get_info/187"
+private let login = "POST login"
+
+private let maiz = PriceInfo(itemId: 187, itemNumber: nil, name: "Maiz", regularPrice: 210, quantity: 2360)
 
 final class PosCatalogServiceTests: XCTestCase {
-    private func service(_ transport: FakeTransport) -> PosCatalogService {
-        PosCatalogService(base: base, credentials: PosCredentials(username: "caja", password: "secreta"),
-                          transport: transport)
+    private func service(_ pos: FakePos) -> PosCatalogService {
+        PosCatalogService(base: base, credentials: PosCredentials(username: "caja", password: "secreta"), transport: pos)
     }
 
     // MARK: Sesión caducada y reintento único
 
     func testConSesionVigenteNoVuelveAIniciarSesion() async {
-        let t = FakeTransport([json(maiz)])
-        let r = await service(t).searchByName("maiz")
-        XCTAssertEqual(r, .results([PriceInfo(itemId: 187, itemNumber: nil, name: "Maíz",
-                                              regularPrice: Decimal(string: "187.50")!, quantity: 3)]))
-        XCTAssertEqual(t.trace, ["GET item_search"])
+        let pos = FakePos([searchMaiz: [ok(PosFixtures.searchMaiz)], infoMaiz: [ok(PosFixtures.infoMaiz)]])
+        let r = await service(pos).searchByName("maiz")
+        XCTAssertEqual(r, .results([maiz]))
+        XCTAssertEqual(pos.trace, [searchMaiz, infoMaiz])
     }
 
-    func testSesionCaducadaIniciaSesionUnaVezYReintenta() async throws {
-        let t = FakeTransport([loginPage, homePage, json(maiz)])
-        let r = await service(t).searchByName("maiz")
-        guard case .results(let items) = r else { return XCTFail("\(r)") }
-        XCTAssertEqual(items.map(\.itemId), [187])
-        XCTAssertEqual(t.trace, ["GET item_search", "POST login", "GET item_search"])
-        let body = String(data: try XCTUnwrap(t.requests[1].httpBody), encoding: .utf8)
-        XCTAssertEqual(body, "username=caja&password=secreta")
+    func testSesionCaducadaIniciaSesionUnaVezYReintenta() async {
+        let pos = FakePos([searchMaiz: [loginPage, ok(PosFixtures.searchMaiz)],
+                           login: [homePage],
+                           infoMaiz: [ok(PosFixtures.infoMaiz)]])
+        let r = await service(pos).searchByName("maiz")
+        XCTAssertEqual(r, .results([maiz]))
+        XCTAssertEqual(pos.trace, [searchMaiz, login, searchMaiz, infoMaiz])
+    }
+
+    func testSesionCaducadaAlPedirElDetalleTambienSeRecupera() async {
+        let pos = FakePos([searchMaiz: [ok(PosFixtures.searchMaiz)],
+                           infoMaiz: [loginPage, ok(PosFixtures.infoMaiz)],
+                           login: [homePage]])
+        let r = await service(pos).searchByName("maiz")
+        XCTAssertEqual(r, .results([maiz]))
+        XCTAssertEqual(pos.trace, [searchMaiz, infoMaiz, login, infoMaiz])
     }
 
     func testSiElReintentoTambienCaducaEsUnauthorizedSinMasIntentos() async {
-        let t = FakeTransport([loginPage, homePage, loginPage, homePage, json(maiz)])
-        let r = await service(t).searchByName("maiz")
+        let pos = FakePos([searchMaiz: [loginPage], login: [homePage]])
+        let r = await service(pos).searchByName("maiz")
         XCTAssertEqual(r, .unauthorized)
-        XCTAssertEqual(t.trace, ["GET item_search", "POST login", "GET item_search"])
+        XCTAssertEqual(pos.trace, [searchMaiz, login, searchMaiz])
     }
 
     func testCredencialesRechazadasEsUnauthorized() async {
-        let t = FakeTransport([loginPage, loginPage, json(maiz)])
-        let r = await service(t).lookup(.byId(187))
+        let pos = FakePos(["GET items/get_info/187": [loginPage], login: [loginPage]])
+        let r = await service(pos).lookup(.byId(187))
         XCTAssertEqual(r, .unauthorized)
-        XCTAssertEqual(t.trace, ["GET item_search", "POST login"])
+        XCTAssertEqual(pos.trace, ["GET items/get_info/187", login])
     }
 
     func testSinRedAlReiniciarSesionEsOffline() async {
-        let t = FakeTransport([loginPage, networkError(.notConnectedToInternet)])
-        let r = await service(t).searchByName("maiz")
+        let pos = FakePos([searchMaiz: [loginPage], login: [networkError(.notConnectedToInternet)]])
+        let r = await service(pos).searchByName("maiz")
         XCTAssertEqual(r, .offline)
+    }
+
+    func testElLoginEnviaElFormulario() async throws {
+        var body: String?
+        final class Spy: HttpTransport, @unchecked Sendable {
+            var onLogin: (Data?) -> Void = { _ in }
+            func send(_ request: URLRequest) async throws -> HttpResponse {
+                onLogin(request.httpBody)
+                return try homePage.get()
+            }
+        }
+        let spy = Spy()
+        spy.onLogin = { body = $0.flatMap { String(data: $0, encoding: .utf8) } }
+        let r = await PosCatalogService(base: base, credentials: PosCredentials(username: "caja", password: "secreta"),
+                                        transport: spy).signIn()
+        XCTAssertEqual(r, .ok)
+        XCTAssertEqual(body, "username=caja&password=secreta")
     }
 
     // MARK: Errores de red y respuestas raras
 
     func testTiempoDeEsperaYDnsSonOffline() async {
-        let porTiempo = await service(FakeTransport([networkError(.timedOut)])).lookup(.byId(1))
+        let porTiempo = await service(FakePos(["GET items/get_info/1": [networkError(.timedOut)]])).lookup(.byId(1))
         XCTAssertEqual(porTiempo, .offline)
-        let porDns = await service(FakeTransport([networkError(.cannotFindHost)])).searchByName("x")
+        let porDns = await service(FakePos([searchMaiz: [networkError(.cannotFindHost)]])).searchByName("maiz")
         XCTAssertEqual(porDns, .offline)
     }
 
     func testRespuestaQueNoEsJsonNiLoginEsFailure() async {
-        let t = FakeTransport([.success(HttpResponse(status: 200, finalURL: homeURL, body: Data("<html>Error</html>".utf8)))])
-        let r = await service(t).searchByName("x")
-        XCTAssertEqual(r, .failure("Respuesta inesperada de la tienda"))
+        let enBusqueda = await service(FakePos([searchMaiz: [ok("<html>Error</html>")]])).searchByName("maiz")
+        XCTAssertEqual(enBusqueda, .failure("Respuesta inesperada de la tienda"))
+        let enDetalle = await service(FakePos([searchMaiz: [ok(PosFixtures.searchMaiz)],
+                                               infoMaiz: [ok("<html>Error</html>")]])).searchByName("maiz")
+        XCTAssertEqual(enDetalle, .failure("Respuesta inesperada de la tienda"))
     }
 
-    // MARK: Búsqueda por código
+    // MARK: Por nombre
 
-    func testPorIdBuscaElIdSinCeros() async {
-        let t = FakeTransport([json(maiz)])
-        let r = await service(t).lookup(CodeInterpreter.interpret("0000000187"))
-        guard case .found(let info) = r else { return XCTFail("\(r)") }
-        XCTAssertEqual(info.itemId, 187)
-        XCTAssertEqual(t.requests.first?.url?.query, "term=187")
+    func testPorNombreSePidenComoMaximoQuinceDetallesEnOrden() async {
+        let ids = Array(1...20)
+        let list = ids.map { #"{"value":"\#($0)","quantity":"\#($0)","item_number":null}"# }.joined(separator: ",")
+        var routes: [String: [Result<HttpResponse, Error>]] = ["GET items/item_search?term=tornillo": [ok("[\(list)]")]]
+        for id in ids {
+            routes["GET items/get_info/\(id)"] = [ok(#"{"item_id":"\#(id)","name":"Tornillo \#(id)","unit_price":"1","deleted":"0"}"#)]
+        }
+        let pos = FakePos(routes)
+        let r = await service(pos).searchByName("tornillo")
+        guard case .results(let items) = r else { return XCTFail("\(r)") }
+        XCTAssertEqual(items.map(\.itemId), Array(1...15).map(Int64.init))
+        XCTAssertEqual(items.first?.quantity, 1)
+        XCTAssertEqual(pos.trace.filter { $0.contains("get_info") }.count, 15)
     }
 
-    func testCadaVarianteSeBuscaYSeResuelveJunta() async {
-        let t = FakeTransport([
-            json(#"[{"item_id":5,"name":"A","item_number":"011418218700","unit_price":5}]"#),
-            json(#"[{"item_id":6,"name":"B","item_number":"0011418218700","unit_price":9}]"#)
+    func testPorNombreDescartaInexistentesYBorrados() async {
+        let pos = FakePos([
+            "GET items/item_search?term=x": [ok(#"[{"value":"187","quantity":"1"},{"value":"5"},{"value":"9"}]"#)],
+            infoMaiz: [ok(PosFixtures.infoMaiz)],
+            "GET items/get_info/5": [ok(PosFixtures.infoDeleted)],
+            "GET items/get_info/9": [ok(PosFixtures.infoMissing)]
         ])
-        let r = await service(t).lookup(CodeInterpreter.interpret("011418218700"))
-        XCTAssertEqual(r, .ambiguous)
-        XCTAssertEqual(t.requests.map { $0.url?.query }, ["term=011418218700", "term=0011418218700"])
+        let r = await service(pos).searchByName("x")
+        guard case .results(let items) = r else { return XCTFail("\(r)") }
+        XCTAssertEqual(items.map(\.itemId), [187])
     }
 
-    func testCoincidenciaParcialNoEsEncontrado() async {
-        let t = FakeTransport([json(#"[{"item_id":9,"name":"X","item_number":"8061","unit_price":1}]"#)])
-        let r = await service(t).lookup(.byNumber(["806"]))
+    func testPorNombreSinCoincidencias() async {
+        let r = await service(FakePos(["GET items/item_search?term=zzz": [ok("[]")]])).searchByName("zzz")
+        XCTAssertEqual(r, .results([]))
+    }
+
+    // MARK: Por número (item_number)
+
+    func testCoincidenciaParcialNoEsEncontradoYNoPideDetalle() async {
+        let pos = FakePos(["GET items/item_search?term=806": [ok(PosFixtures.searchStanley)]])
+        let r = await service(pos).lookup(CodeInterpreter.interpret("806"))
+        XCTAssertEqual(r, .notFound)
+        XCTAssertEqual(pos.trace, ["GET items/item_search?term=806"])
+    }
+
+    func testNumeroExactoUneDetalleYExistencia() async {
+        let pos = FakePos([
+            "GET items/item_search?term=076174928068": [ok(PosFixtures.searchStanley)],
+            "GET items/item_search?term=0076174928068": [ok("[]")],
+            "GET items/get_info/76": [ok(PosFixtures.infoStanley)]
+        ])
+        let r = await service(pos).lookup(CodeInterpreter.interpret("076174928068"))
+        guard case .found(let info) = r else { return XCTFail("\(r)") }
+        XCTAssertEqual(info.itemId, 76)
+        XCTAssertEqual(info.regularPrice, 410)
+        XCTAssertEqual(info.promoPrice, 380)
+        XCTAssertEqual(info.quantity, 100)
+    }
+
+    func testDosArticulosConLasVariantesEsAmbiguo() async {
+        let pos = FakePos([
+            "GET items/item_search?term=011418218700": [ok(#"[{"value":"5","item_number":"011418218700"}]"#)],
+            "GET items/item_search?term=0011418218700": [ok(#"[{"value":"6","item_number":"0011418218700"}]"#)]
+        ])
+        let r = await service(pos).lookup(CodeInterpreter.interpret("011418218700"))
+        XCTAssertEqual(r, .ambiguous)
+        XCTAssertFalse(pos.trace.contains { $0.contains("get_info") })
+    }
+
+    func testNumeroExactoPeroBorradoEsNoEncontrado() async {
+        let pos = FakePos([
+            "GET items/item_search?term=5": [ok(#"[{"value":"5","item_number":"5"}]"#)],
+            "GET items/get_info/5": [ok(PosFixtures.infoDeleted)]
+        ])
+        let r = await service(pos).lookup(.byNumber(["5"]))
         XCTAssertEqual(r, .notFound)
     }
 
+    // MARK: Por id (etiqueta de SoluPos)
+
+    func testPorIdPideElDetalleYBuscaLaExistenciaPorNombre() async {
+        let pos = FakePos([infoMaiz: [ok(PosFixtures.infoMaiz)],
+                           "GET items/item_search?term=Maiz": [ok(PosFixtures.searchMaiz)]])
+        let r = await service(pos).lookup(CodeInterpreter.interpret("0000000187"))
+        XCTAssertEqual(r, .found(maiz))
+        XCTAssertEqual(pos.trace, [infoMaiz, "GET items/item_search?term=Maiz"])
+    }
+
+    func testPorIdSinLaExistenciaEnLaBusquedaQuedaDesconocida() async {
+        let pos = FakePos([infoMaiz: [ok(PosFixtures.infoMaiz)],
+                           "GET items/item_search?term=Maiz": [ok(PosFixtures.searchStanley)]])
+        let r = await service(pos).lookup(.byId(187))
+        guard case .found(let info) = r else { return XCTFail("\(r)") }
+        XCTAssertNil(info.available)
+    }
+
+    func testPorIdInexistenteEsNoEncontrado() async {
+        let pos = FakePos(["GET items/get_info/999": [ok(PosFixtures.infoMissing)]])
+        let r = await service(pos).lookup(.byId(999))
+        XCTAssertEqual(r, .notFound)
+        XCTAssertEqual(pos.trace.count, 1)
+    }
+
     func testCodigoNoReconocidoNoConsultaLaTienda() async {
-        let t = FakeTransport([])
-        let r = await service(t).lookup(.unrecognized)
+        let pos = FakePos([:])
+        let r = await service(pos).lookup(.unrecognized)
         XCTAssertEqual(r, .unrecognized)
-        XCTAssertTrue(t.requests.isEmpty)
+        XCTAssertTrue(pos.trace.isEmpty)
     }
 
     // MARK: Probar el login (configuración)
 
     func testLoginCorrecto() async {
-        let r = await service(FakeTransport([homePage])).signIn()
+        let r = await service(FakePos([login: [homePage]])).signIn()
         XCTAssertEqual(r, .ok)
     }
 
     func testLoginConCredencialesMalas() async {
-        let r = await service(FakeTransport([loginPage])).signIn()
+        let r = await service(FakePos([login: [loginPage]])).signIn()
         XCTAssertEqual(r, .invalidCredentials)
     }
 
     func testTiendaNoEncontrada() async {
-        let porDns = await service(FakeTransport([networkError(.cannotFindHost)])).signIn()
+        let porDns = await service(FakePos([login: [networkError(.cannotFindHost)]])).signIn()
         XCTAssertEqual(porDns, .storeNotFound)
-        let por404 = await service(FakeTransport([.success(HttpResponse(status: 404, finalURL: loginURL, body: Data()))])).signIn()
+        let por404 = await service(FakePos([login: [.success(HttpResponse(status: 404, finalURL: base, body: Data()))]])).signIn()
         XCTAssertEqual(por404, .storeNotFound)
     }
 
     func testErrorDelServidorNoSeConfundeConCredencialesMalas() async {
-        let r = await service(FakeTransport([.success(HttpResponse(status: 500, finalURL: loginURL, body: Data()))])).signIn()
+        let r = await service(FakePos([login: [.success(HttpResponse(status: 500, finalURL: base, body: Data()))]])).signIn()
         XCTAssertEqual(r, .failure("La tienda no respondió (error 500)"))
     }
 
     func testLoginSinInternet() async {
-        let r = await service(FakeTransport([networkError(.notConnectedToInternet)])).signIn()
+        let r = await service(FakePos([login: [networkError(.notConnectedToInternet)]])).signIn()
         XCTAssertEqual(r, .offline)
     }
 

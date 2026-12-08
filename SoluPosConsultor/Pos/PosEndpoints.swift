@@ -1,11 +1,27 @@
 import Foundation
 
-// POR VERIFICAR con un usuario real
+// Verificado contra soluticgt.com/demo el 2026-12-08
 //
 // Todo lo que depende del POS web de la tienda vive en este archivo: rutas,
-// nombres de campos y cómo se reconoce que la sesión caducó. No hay usuario de
-// prueba, así que son hipótesis (software tipo "PHP Point of Sale"). Si la
-// tienda responde distinto, se ajusta aquí y en ningún otro lugar.
+// nombres de campos y cómo se reconoce que la sesión caducó. Es "PHP Point Of
+// Sale"; la cookie de sesión se llama `phppos` y no hay CSRF. La tienda puede
+// vivir en una ruta (`{base}` = https://soluticgt.com/demo). Formas vistas:
+//
+// - POST {base}/index.php/login (form-urlencoded username, password):
+//   éxito = 303 a {base}/index.php/home/index/1, sin `id="loginform"`;
+//   fallo = 200 con la página de login (`id="loginform"`, "El usuario o la
+//   contraseña no parecen ser válidos").
+// - Sin sesión, cualquier ruta responde 307 a {base}/index.php/login?continue=...
+// - GET {base}/index.php/items/item_search?term=X: 200, content-type text/html
+//   pero el cuerpo es un array JSON:
+//   {"value":"187","label":"Maiz (maiz) - Q210.00","quantity":"2360","item_number":null,...}
+//   `value` es el item_id y `quantity` la existencia. No trae nombre limpio ni
+//   precio (no se parsea `label`). Coincide por partes del texto: "806" trae el
+//   artículo con número 076174928068.
+// - GET {base}/index.php/items/get_info/{id}: objeto JSON de unos 84 campos.
+//   Se usan item_id, name, item_number (o null), unit_price ("210.0000000000"),
+//   promo_price, start_date, end_date (o null) y deleted ("0"/"1"). Un id que no
+//   existe da 200 con name "". No trae existencia. Trae cost_price: NO se usa.
 
 enum PosEndpoints {
     // MARK: Inicio de sesión
@@ -69,15 +85,6 @@ enum PosEndpoints {
         return request
     }
 
-    /// Términos de búsqueda para un código: el id sin ceros o cada variante del número.
-    static func searchTerms(for query: CodeQuery) -> [String] {
-        switch query {
-        case .byId(let id): return [String(id)]
-        case .byNumber(let variants): return variants
-        case .unrecognized: return []
-        }
-    }
-
     private static let unreserved = CharacterSet(charactersIn:
         "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~")
 
@@ -124,11 +131,9 @@ enum ItemInfo: Equatable {
     case missing
 }
 
+/// Convierte las respuestas JSON de la tienda, una sola vez y aquí.
 enum PosItemParser {
-    private static let idFields = ["item_id", "value", "id"]
-    private static let nameFields = ["name", "label"]
     private static let numberField = "item_number"
-    private static let priceFields = ["unit_price", "price"]
     private static let promoPriceField = "promo_price"
     private static let promoStartField = "start_date"
     private static let promoEndField = "end_date"
@@ -165,31 +170,6 @@ enum PosItemParser {
                                  promoPrice: json[promoPriceField].flatMap(decimal),
                                  promoStart: json[promoStartField].flatMap(date),
                                  promoEnd: json[promoEndField].flatMap(date)))
-    }
-
-    /// nil si la respuesta no es un array JSON.
-    static func parse(_ data: Data) -> [PriceInfo]? {
-        guard let array = (try? JSONSerialization.jsonObject(with: data)) as? [Any] else { return nil }
-        return array.compactMap { ($0 as? [String: Any]).flatMap(item) }
-    }
-
-    private static func item(_ json: [String: Any]) -> PriceInfo? {
-        guard let id = first(idFields, in: json, as: int64),
-              let name = first(nameFields, in: json, as: text),
-              let price = first(priceFields, in: json, as: decimal) else { return nil }
-        return PriceInfo(itemId: id,
-                         itemNumber: json[numberField].flatMap(text),
-                         name: name,
-                         regularPrice: price,
-                         promoPrice: json[promoPriceField].flatMap(decimal),
-                         promoStart: json[promoStartField].flatMap(date),
-                         promoEnd: json[promoEndField].flatMap(date),
-                         quantity: json[quantityField].flatMap(decimal))
-    }
-
-    private static func first<T>(_ keys: [String], in json: [String: Any], as convert: (Any) -> T?) -> T? {
-        for key in keys { if let value = json[key].flatMap(convert) { return value } }
-        return nil
     }
 
     /// Texto no vacío; los números se aceptan como texto (item_number numérico).

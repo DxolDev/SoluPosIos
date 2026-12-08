@@ -132,11 +132,4 @@ final class PosEndpointsTests: XCTestCase {
         XCTAssertEqual(PosEndpoints.infoRequest(base: demo, id: 187).url?.absoluteString,
                        "https://soluticgt.com/demo/index.php/items/get_info/187")
     }
-
-    func testTerminosPorCodigo() {
-        XCTAssertEqual(PosEndpoints.searchTerms(for: .byId(187)), ["187"])
-        XCTAssertEqual(PosEndpoints.searchTerms(for: .byNumber(["011418218703", "0011418218703"])),
-                       ["011418218703", "0011418218703"])
-        XCTAssertEqual(PosEndpoints.searchTerms(for: .unrecognized), [])
-    }
 }
