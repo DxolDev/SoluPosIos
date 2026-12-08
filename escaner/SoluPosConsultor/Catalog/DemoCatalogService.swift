@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 
 #if DEBUG
 /// Catálogo de ejemplo sin red que pasa por el mismo `LookupResolver` que el
@@ -35,6 +36,9 @@ struct DemoCatalogService: CatalogService, LoginChecker {
             $0.displayName.range(of: text, options: [.caseInsensitive, .diacriticInsensitive]) != nil
         })
     }
+
+    /// La demo no tiene fotos: la hoja se ve igual que sin imagen.
+    func image(for info: PriceInfo) async -> CGImage? { nil }
 
     func signIn() async -> LoginOutcome { .ok }
 }

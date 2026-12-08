@@ -22,6 +22,11 @@ enum PosFixtures {
     {"item_id":"76","name":"JUEGO DE HERRAMIENTAS 65 PZS STANLEY","item_number":"076174928068","cost_price":"300.0000000000","unit_price":"410.0000000000","promo_price":"380.0000000000","start_date":"2026-12-01","end_date":"2026-12-31","deleted":"0"}
     """#
 
+    /// GET index.php/items/get_info/112: tiene imagen (main_image_id "18").
+    static let infoWithImage = #"""
+    {"item_id":"112","name":"Bebedero campana","item_number":"112","cost_price":"20.0000000000","unit_price":"35.0000000000","promo_price":null,"start_date":null,"end_date":null,"deleted":"0","main_image_id":"18","image_id":"18"}
+    """#
+
     /// get_info de un id que no existe: 200 con el nombre vacío.
     static let infoMissing = #"{"item_id":"","name":"","item_number":null,"unit_price":null,"deleted":null}"#
 

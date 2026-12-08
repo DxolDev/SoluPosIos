@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 
 /// Lo que muestra la pantalla de Consulta.
 enum ConsultaState: Equatable {
@@ -32,5 +33,23 @@ enum ConsultaFlow {
         case .unauthorized: return .showing(.unauthorized)
         case .failure(let message): return .showing(.failure(message))
         }
+    }
+}
+
+/// Espacio de la foto en la hoja del resultado.
+enum ProductImageSlot: Equatable {
+    case hidden
+    case loading
+    case loaded(CGImage)
+
+    /// El hueco de carga solo aparece si el producto tiene imagen.
+    static func initial(for result: LookupResult) -> ProductImageSlot {
+        if case .found(let info) = result, info.imageId != nil { return .loading }
+        return .hidden
+    }
+
+    /// Si la carga falla se quita el espacio.
+    static func after(loading image: CGImage?) -> ProductImageSlot {
+        image.map(ProductImageSlot.loaded) ?? .hidden
     }
 }

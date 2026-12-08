@@ -1,10 +1,12 @@
 import Foundation
 
-/// Respuesta HTTP ya leída: código, URL final (tras redirecciones) y cuerpo.
+/// Respuesta HTTP ya leída: código, URL final (tras redirecciones), cuerpo y tipo.
 struct HttpResponse: Equatable {
     let status: Int
     let finalURL: URL?
     let body: Data
+    /// "image/jpeg", "text/html"... sin parámetros; nil si no vino.
+    var contentType: String? = nil
 }
 
 /// Punto de unión con la red. En pruebas se sustituye por un transporte falso.
@@ -33,6 +35,7 @@ final class URLSessionTransport: HttpTransport {
         let (data, response) = try await session.data(for: request)
         return HttpResponse(status: (response as? HTTPURLResponse)?.statusCode ?? 0,
                             finalURL: response.url,
-                            body: data)
+                            body: data,
+                            contentType: response.mimeType)
     }
 }
