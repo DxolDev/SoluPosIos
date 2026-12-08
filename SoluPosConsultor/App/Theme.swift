@@ -19,3 +19,13 @@ extension LinearGradient {
     /// Gradiente de la cabecera, igual al de SoluPos.
     static let hero = LinearGradient(colors: [.heroTop, .heroBottom], startPoint: .top, endPoint: .bottom)
 }
+
+extension View {
+    /// Barra de navegación con el azul de la cabecera, para que el texto claro
+    /// de la barra de estado se vea también en Ajustes.
+    func heroNavigationBar() -> some View {
+        toolbarBackground(Color.heroTop, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+    }
+}

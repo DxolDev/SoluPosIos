@@ -30,6 +30,9 @@ targets:
       properties:
         CFBundleDisplayName: SoluPos Escáner
         UIUserInterfaceStyle: Light
+        # Cabeceras oscuras: hora y batería en blanco en todas las pantallas.
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UIViewControllerBasedStatusBarAppearance: false
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen:

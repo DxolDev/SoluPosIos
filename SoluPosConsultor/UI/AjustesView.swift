@@ -17,6 +17,7 @@ struct AjustesView: View {
                     NavigationLink("Cambiar tienda, usuario o contraseña") {
                         ConfigFormView(requirePin: false, initial: model.config, onSaved: { dismiss() })
                             .navigationTitle("Tienda")
+                            .heroNavigationBar()
                     }
                 }
                 Section("Seguridad") {
@@ -39,6 +40,7 @@ struct AjustesView: View {
             }
             .navigationTitle("Ajustes")
             .navigationBarTitleDisplayMode(.inline)
+            .heroNavigationBar()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Salir") { dismiss() } }
             }
@@ -81,5 +83,6 @@ private struct ChangePinView: View {
             }
         }
         .navigationTitle("Cambiar PIN")
+        .heroNavigationBar()
     }
 }
