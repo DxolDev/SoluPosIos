@@ -40,8 +40,10 @@ struct ConsultaView: View {
         }
         .sheet(isPresented: resultSheetShown) {
             if case .showing(let result) = state {
-                PriceResultSheet(result: result, today: LocalDate.today(), onClose: reset)
-                    .presentationDetents([.medium])
+                PriceResultSheet(result: result, today: LocalDate.today(),
+                                 loadImage: { [catalog] info in await catalog.image(for: info) },
+                                 onClose: reset)
+                    .presentationDetents(sheetDetents(for: result))
             }
         }
         .fullScreenCover(isPresented: $showSettings) { AjustesView() }
@@ -153,6 +155,11 @@ struct ConsultaView: View {
     private var resultSheetShown: Binding<Bool> {
         Binding(get: { if case .showing = state { return true } else { return false } },
                 set: { shown in if !shown { reset() } })
+    }
+
+    /// Con foto la hoja necesita más alto; sin foto queda igual que antes.
+    private func sheetDetents(for result: LookupResult) -> Set<PresentationDetent> {
+        ProductImageSlot.initial(for: result) == .hidden ? [.medium] : [.large]
     }
 
     private func onCode(_ raw: String) {

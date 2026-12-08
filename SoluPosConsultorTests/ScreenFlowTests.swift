@@ -67,3 +67,25 @@ final class SetupFormTests: XCTestCase {
         XCTAssertNil(LoginOutcome.ok.message)
     }
 }
+
+final class ProductImageSlotTests: XCTestCase {
+    private let sinFoto = PriceInfo(itemId: 187, itemNumber: nil, name: "Maiz", regularPrice: 210)
+    private var conFoto: PriceInfo { var i = sinFoto; i.imageId = "18"; return i }
+
+    func testHuecoSoloSiElProductoTieneImagen() {
+        XCTAssertEqual(ProductImageSlot.initial(for: .found(conFoto)), .loading)
+        XCTAssertEqual(ProductImageSlot.initial(for: .found(sinFoto)), .hidden)
+        XCTAssertEqual(ProductImageSlot.initial(for: .notFound), .hidden)
+    }
+
+    func testSiFallaSeQuitaElEspacio() {
+        XCTAssertEqual(ProductImageSlot.after(loading: nil), .hidden)
+    }
+
+    func testImagenCargada() {
+        let image = CGContext(data: nil, width: 2, height: 2, bitsPerComponent: 8, bytesPerRow: 0,
+                              space: CGColorSpaceCreateDeviceRGB(),
+                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!.makeImage()!
+        XCTAssertEqual(ProductImageSlot.after(loading: image), .loaded(image))
+    }
+}
