@@ -75,12 +75,12 @@ struct ConsultaView: View {
 
     private var content: some View {
         VStack(spacing: 16) {
+            searchBar
             if case .matches(let items) = state {
                 matchesList(items)
             } else {
                 camera
             }
-            searchBar
         }
         .padding(16)
     }
