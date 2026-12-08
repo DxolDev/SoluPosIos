@@ -28,6 +28,12 @@ enum PosEndpoints {
         return html.contains(loginFormMarker)
     }
 
+    /// El login funcionó si la página final ya no muestra el formulario de login.
+    static func loginSucceeded(_ response: HttpResponse) -> Bool {
+        (200..<400).contains(response.status)
+            && !String(decoding: response.body, as: UTF8.self).contains(loginFormMarker)
+    }
+
     static func loginRequest(base: URL, username: String, password: String) -> URLRequest {
         var request = URLRequest(url: base.appendingPathComponent(loginPath), timeoutInterval: timeoutSeconds)
         request.httpMethod = "POST"
