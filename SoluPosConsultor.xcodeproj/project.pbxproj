@@ -22,8 +22,11 @@
 		697DFC5D65F835FF69C5C88A /* PriceModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83C705AA3223BC9226131123 /* PriceModels.swift */; };
 		760F43B633A210A257D8D74B /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5DF079A080914A6C2DCD09C /* Theme.swift */; };
 		78A4E5D02428526A01F59339 /* PriceFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF6003F1A34C27CED7A04CCE /* PriceFormat.swift */; };
+		80DA0187CD034912186050B9 /* PosEndpoints.swift in Sources */ = {isa = PBXBuildFile; fileRef = 836FEB4A5AAD699DD7644A88 /* PosEndpoints.swift */; };
 		8581E40E0B82088D511EF6D3 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5829D1CBEDBDC866C212BFB1 /* Keychain.swift */; };
+		8CC58CC13EAE5D3269099987 /* HttpTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 804E95610AF7BA0F931FA1F4 /* HttpTransport.swift */; };
 		9465CFD7AEC549D1BA4D7FFC /* StoreAddress.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD03F378577FA1862C8FC5B1 /* StoreAddress.swift */; };
+		9CE008634B2794B2A01C5807 /* PosItemParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D106F339CD7E152E1E579FA /* PosItemParserTests.swift */; };
 		A57C816D6613CEC5E81C585B /* PriceLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD9885183D551810CF545C09 /* PriceLogicTests.swift */; };
 		C984D600E77A9E696F813A9B /* CodeInterpreter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 765730ED50E4C48D92DDB1B2 /* CodeInterpreter.swift */; };
 		CE01FF96252F360A1EC8BE14 /* ConsultorApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B02F2DAB603AE8D469AB88ED /* ConsultorApp.swift */; };
@@ -54,8 +57,11 @@
 		5829D1CBEDBDC866C212BFB1 /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
 		765730ED50E4C48D92DDB1B2 /* CodeInterpreter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeInterpreter.swift; sourceTree = "<group>"; };
 		7FBE3E0ECF0E929514BB39BF /* ScanStabilizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanStabilizer.swift; sourceTree = "<group>"; };
+		804E95610AF7BA0F931FA1F4 /* HttpTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HttpTransport.swift; sourceTree = "<group>"; };
 		815A17BADC59C989A6074515 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		836FEB4A5AAD699DD7644A88 /* PosEndpoints.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PosEndpoints.swift; sourceTree = "<group>"; };
 		83C705AA3223BC9226131123 /* PriceModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceModels.swift; sourceTree = "<group>"; };
+		8D106F339CD7E152E1E579FA /* PosItemParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PosItemParserTests.swift; sourceTree = "<group>"; };
 		98EE26331DF728BDB91C040F /* SearchIntentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchIntentTests.swift; sourceTree = "<group>"; };
 		AC23FE4974F6212C5000D245 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B02F2DAB603AE8D469AB88ED /* ConsultorApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsultorApp.swift; sourceTree = "<group>"; };
@@ -72,6 +78,15 @@
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		14B1A7A3366459B9EE615FDB /* Pos */ = {
+			isa = PBXGroup;
+			children = (
+				804E95610AF7BA0F931FA1F4 /* HttpTransport.swift */,
+				836FEB4A5AAD699DD7644A88 /* PosEndpoints.swift */,
+			);
+			path = Pos;
+			sourceTree = "<group>";
+		};
 		27C213C3CDB10E4A6019BBC4 /* SoluPosConsultor */ = {
 			isa = PBXGroup;
 			children = (
@@ -80,6 +95,7 @@
 				E6234950F41A323E4DEA33A7 /* PrivacyInfo.xcprivacy */,
 				EC4A36973E6391AA2F8C4E23 /* App */,
 				F3C3F840A1C2CF2BB757CCA9 /* Catalog */,
+				14B1A7A3366459B9EE615FDB /* Pos */,
 				FEA0A3B382AD5171F9B216D1 /* Security */,
 			);
 			path = SoluPosConsultor;
@@ -99,6 +115,7 @@
 			children = (
 				44A9239A6E9EB601EA2E8D90 /* CodeInterpreterTests.swift */,
 				125A0516E64E4AF161419CBA /* PinCryptoTests.swift */,
+				8D106F339CD7E152E1E579FA /* PosItemParserTests.swift */,
 				BD9885183D551810CF545C09 /* PriceLogicTests.swift */,
 				00CD720CC78C49D6C1796A97 /* ScanAndFormatTests.swift */,
 				98EE26331DF728BDB91C040F /* SearchIntentTests.swift */,
@@ -249,6 +266,7 @@
 			files = (
 				F4DF82184317A36B65EB9E92 /* CodeInterpreterTests.swift in Sources */,
 				0A3A4998AC6D56DB07634354 /* PinCryptoTests.swift in Sources */,
+				9CE008634B2794B2A01C5807 /* PosItemParserTests.swift in Sources */,
 				A57C816D6613CEC5E81C585B /* PriceLogicTests.swift in Sources */,
 				67012F3EC0208CB8E3BADAE9 /* ScanAndFormatTests.swift in Sources */,
 				363C5C9FE94AB519EB2147F5 /* SearchIntentTests.swift in Sources */,
@@ -264,10 +282,12 @@
 				CE01FF96252F360A1EC8BE14 /* ConsultorApp.swift in Sources */,
 				25922E52C1D1BCC6E64F1790 /* ContinuousScanner.swift in Sources */,
 				41C7D60E47D429A92F5E7346 /* CredentialStore.swift in Sources */,
+				8CC58CC13EAE5D3269099987 /* HttpTransport.swift in Sources */,
 				8581E40E0B82088D511EF6D3 /* Keychain.swift in Sources */,
 				4AD19CC5EBED728828A5FD0E /* KioskPinStore.swift in Sources */,
 				50F631C958835A250F333262 /* LookupResolver.swift in Sources */,
 				DB4D1B10D1E075DEC623B182 /* PinCrypto.swift in Sources */,
+				80DA0187CD034912186050B9 /* PosEndpoints.swift in Sources */,
 				78A4E5D02428526A01F59339 /* PriceFormat.swift in Sources */,
 				697DFC5D65F835FF69C5C88A /* PriceModels.swift in Sources */,
 				F9E86ACDCBA06F6418919547 /* PriceResultSheet.swift in Sources */,
