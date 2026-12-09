@@ -14,12 +14,12 @@ struct ConsultaView: View {
     @State private var state: ConsultaState = .idle
     @State private var searchText = ""
     /// Acción que espera el PIN: abrir Ajustes o cerrar la app. nil = sin diálogo.
-    @State private var pinFor: PinAction?
+    @State private var askPin = false
     @State private var showSettings = false
     @State private var permission = AVCaptureDevice.authorizationStatus(for: .video)
     @FocusState private var searchFocused: Bool
 
-    private var scanning: Bool { state == .idle && pinFor == nil && !showSettings && !searchFocused }
+    private var scanning: Bool { state == .idle && !askPin && !showSettings && !searchFocused }
 
     var body: some View {
         ZStack {
@@ -33,10 +33,10 @@ struct ConsultaView: View {
                 Color.heroTop.opacity(0.8).ignoresSafeArea()
                     .overlay(Text("Consultando…").font(.system(size: 24)).foregroundStyle(.white))
             }
-            if let action = pinFor {
+            if askPin {
                 PinDialog(pinStore: model.pinStore,
-                          onDismiss: { pinFor = nil },
-                          onOk: { pinFor = nil; run(action) })
+                          onDismiss: { askPin = false },
+                          onOk: { askPin = false; showSettings = true })
             }
         }
         .sheet(isPresented: resultSheetShown) {
@@ -64,7 +64,7 @@ struct ConsultaView: View {
                 .resizable()
                 .scaledToFit()
                 .frame(maxWidth: 240)
-                .onLongPressGesture(minimumDuration: settingsHoldSeconds) { pinFor = .settings }
+                .onLongPressGesture(minimumDuration: settingsHoldSeconds) { askPin = true }
             Text("Consulte el precio de su producto")
                 .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(.white)
@@ -75,12 +75,12 @@ struct ConsultaView: View {
         .background(LinearGradient.hero.ignoresSafeArea(edges: .top))
     }
 
-    /// Botones discretos del personal; los dos piden PIN.
+    /// Botones discretos: Configurar pide PIN; Cerrar no.
     private var headerButtons: some View {
         HStack {
-            headerButton("gearshape.fill", label: "Configurar") { pinFor = .settings }
+            headerButton("gearshape.fill", label: "Configurar") { askPin = true }
             Spacer()
-            headerButton("xmark", label: "Cerrar la aplicación") { pinFor = .close }
+            headerButton("xmark", label: "Cerrar la aplicación") { closeApp() }
         }
         .padding(.horizontal, 12)
         .padding(.top, 4)
@@ -97,14 +97,9 @@ struct ConsultaView: View {
         .accessibilityLabel(label)
     }
 
-    private func run(_ action: PinAction) {
-        switch action {
-        case .settings: showSettings = true
-        // iOS no ofrece cerrar una app; el usuario lo pidió igual, detrás del PIN.
-        // Apple lo desaconseja (puede verse como un cierre inesperado en revisión).
-        case .close: exit(0)
-        }
-    }
+    // iOS no ofrece cerrar una app; el usuario lo pidió igual.
+    // Apple lo desaconseja (puede verse como un cierre inesperado en revisión).
+    private func closeApp() { exit(0) }
 
     // MARK: - Cámara, buscador y coincidencias
 
@@ -237,10 +232,4 @@ struct ConsultaView: View {
             DispatchQueue.main.async { permission = granted ? .authorized : .denied }
         }
     }
-}
-
-/// Lo que se hace después de un PIN correcto.
-enum PinAction {
-    case settings
-    case close
 }
