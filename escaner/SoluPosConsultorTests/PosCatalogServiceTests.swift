@@ -190,11 +190,38 @@ final class PosCatalogServiceTests: XCTestCase {
 
     // MARK: Por número (item_number)
 
-    func testCoincidenciaParcialNoEsEncontradoYNoPideDetalle() async {
-        let pos = FakePos(["GET items/item_search?term=806": [ok(PosFixtures.searchStanley)]])
+    func testCoincidenciaParcialNoEsEncontrado() async {
+        let pos = FakePos(["GET items/item_search?term=806": [ok(PosFixtures.searchStanley)],
+                           "GET items/get_info/806": [ok(PosFixtures.infoMissing)]])
         let r = await service(pos).lookup(CodeInterpreter.interpret("806"))
         XCTAssertEqual(r, .notFound)
-        XCTAssertEqual(pos.trace, ["GET items/item_search?term=806"])
+        XCTAssertEqual(pos.trace, ["GET items/item_search?term=806", "GET items/get_info/806"])
+    }
+
+    func testNumeroQueNadieTieneSeBuscaComoId() async {
+        let pos = FakePos(["GET items/item_search?term=187": [ok("[]")],
+                           infoMaiz: [ok(PosFixtures.infoMaiz)],
+                           "GET items/item_search?term=Maiz": [ok(PosFixtures.searchMaiz)]])
+        let r = await service(pos).lookup(CodeInterpreter.interpret("187"))
+        XCTAssertEqual(r, .found(maiz))
+    }
+
+    func testElNumeroExactoGanaAlId() async {
+        let pos = FakePos([
+            "GET items/item_search?term=187": [ok(#"[{"value":"187","item_number":null},{"value":"76","item_number":"187"}]"#)],
+            "GET items/get_info/76": [ok(PosFixtures.infoStanley)]
+        ])
+        let r = await service(pos).lookup(CodeInterpreter.interpret("187"))
+        guard case .found(let info) = r else { return XCTFail("\(r)") }
+        XCTAssertEqual(info.itemId, 76)
+    }
+
+    func testUnUpcDesconocidoNoSeBuscaComoId() async {
+        let pos = FakePos(["GET items/item_search?term=076174928068": [ok("[]")],
+                           "GET items/item_search?term=0076174928068": [ok("[]")]])
+        let r = await service(pos).lookup(CodeInterpreter.interpret("076174928068"))
+        XCTAssertEqual(r, .notFound)
+        XCTAssertFalse(pos.trace.contains { $0.contains("get_info") })
     }
 
     func testNumeroExactoUneDetalleYExistencia() async {

@@ -61,6 +61,16 @@ final class PriceLogicTests: XCTestCase {
     func testSearchTrajoSoloCoincidenciasParciales() {
         XCTAssertEqual(LookupResolver.resolve(.byNumber(["806"]), candidates: [item(id: 9, number: "8061")]), .notFound)
     }
+    func testSinNumeroSeResuelvePorIdAunqueTengaCeros() {
+        for code in ["187", "00187"] {
+            let r = LookupResolver.resolve(.byNumber([code]), candidates: [item(id: 187, number: nil)])
+            guard case .found(let info) = r else { return XCTFail("\(code): \(r)") }
+            XCTAssertEqual(info.itemId, 187)
+        }
+    }
+    func testSoloCerosNoEsUnId() {
+        XCTAssertEqual(LookupResolver.resolve(.byNumber(["000"]), candidates: [item(id: 0, number: nil)]), .notFound)
+    }
     func testUpcPorVariante() {
         let r = LookupResolver.resolve(.byNumber(["011418218703", "0011418218703"]),
                                        candidates: [item(id: 184, number: "011418218703")])
