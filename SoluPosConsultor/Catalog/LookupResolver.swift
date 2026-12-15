@@ -9,8 +9,9 @@ enum MatchOutcome<Item: Equatable>: Equatable {
 
 /// Decide qué artículo corresponde a un código entre los resultados que devolvió
 /// la búsqueda. La búsqueda coincide por partes del texto (el término "806"
-/// trae el artículo 076174928068), por eso se exige igualdad exacta. Ante la
-/// duda se prefiere no mostrar precio a mostrar uno equivocado.
+/// trae el artículo 076174928068), por eso se exige igualdad exacta. El número
+/// gana al id: "806" es el artículo con ese número y, solo si no hay ninguno,
+/// el de id 806. Ante la duda se prefiere no mostrar precio a mostrar uno equivocado.
 enum LookupResolver {
     static func match<Item: CatalogItem & Equatable>(_ query: CodeQuery, candidates: [Item]) -> MatchOutcome<Item> {
         let matches: [Item]
@@ -18,7 +19,8 @@ enum LookupResolver {
         case .byId(let id):
             matches = candidates.filter { $0.itemId == id }
         case .byNumber(let variants):
-            matches = candidates.filter { c in c.itemNumber.map(variants.contains) ?? false }
+            let byNumber = candidates.filter { c in c.itemNumber.map(variants.contains) ?? false }
+            matches = byNumber.isEmpty ? candidates.filter { $0.itemId == query.possibleId } : byNumber
         case .unrecognized:
             return .unrecognized
         }

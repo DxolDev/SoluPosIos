@@ -8,6 +8,15 @@ enum CodeQuery: Equatable {
     case byNumber([String])
     /// No tiene forma de código de producto (URL, texto, vacío).
     case unrecognized
+
+    /// El mismo código leído como `item_id`, por si ningún artículo lo tiene
+    /// como número. nil si no puede ser un id (solo ceros, o un UPC, que no
+    /// cabe en el entero de la base de datos).
+    var possibleId: Int64? {
+        guard case .byNumber(let variants) = self, let id = variants.first.flatMap({ Int64($0) }),
+              (1...Int64(Int32.max)).contains(id) else { return nil }
+        return id
+    }
 }
 
 enum CodeInterpreter {

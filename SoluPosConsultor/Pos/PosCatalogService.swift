@@ -93,20 +93,26 @@ actor PosCatalogService: CatalogService, LoginChecker {
         case .unrecognized:
             return .unrecognized
         case .byId(let id):
-            // get_info no trae existencia: se busca por nombre y se toma el mismo id.
-            guard case .found(let detail) = try await info(id) else { return .notFound }
-            let quantity = try await candidates(detail.name).first { $0.itemId == id }?.quantity
-            return .found(detail.priceInfo(quantity: quantity))
+            return try await resolveById(id)
         case .byNumber(let variants):
             var found: [SearchCandidate] = []
             for variant in variants { found += try await candidates(variant) }
             switch LookupResolver.match(query, candidates: found) {
             case .unique(let candidate): return try await priceInfo(candidate).map(LookupResult.found) ?? .notFound
-            case .none: return .notFound
+            case .none:
+                guard let id = query.possibleId else { return .notFound }
+                return try await resolveById(id)
             case .ambiguous: return .ambiguous
             case .unrecognized: return .unrecognized
             }
         }
+    }
+
+    /// get_info no trae existencia: se busca por nombre y se toma el mismo id.
+    private func resolveById(_ id: Int64) async throws -> LookupResult {
+        guard case .found(let detail) = try await info(id) else { return .notFound }
+        let quantity = try await candidates(detail.name).first { $0.itemId == id }?.quantity
+        return .found(detail.priceInfo(quantity: quantity))
     }
 
     // MARK: - Pasos
