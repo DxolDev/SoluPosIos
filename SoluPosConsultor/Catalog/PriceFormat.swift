@@ -29,7 +29,7 @@ extension LookupResult {
         case .found:
             return nil
         case .notFound, .ambiguous:
-            return LookupMessage(title: "No encontramos este producto", detail: "Pida ayuda a un vendedor")
+            return LookupMessage(title: "Producto no encontrado", detail: nil)
         case .unrecognized:
             return LookupMessage(title: "No pudimos leer el código", detail: "Intente de nuevo")
         case .unauthorized:
