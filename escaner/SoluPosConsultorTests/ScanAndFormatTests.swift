@@ -70,8 +70,8 @@ final class ScanAndFormatTests: XCTestCase {
     }
 
     func testMensajesParaElCliente() {
-        XCTAssertEqual(LookupResult.notFound.message?.title, "No encontramos este producto")
-        XCTAssertEqual(LookupResult.ambiguous.message?.title, "No encontramos este producto")
+        XCTAssertEqual(LookupResult.notFound.message, LookupMessage(title: "Producto no encontrado", detail: nil))
+        XCTAssertEqual(LookupResult.ambiguous.message, LookupMessage(title: "Producto no encontrado", detail: nil))
         XCTAssertEqual(LookupResult.unrecognized.message?.title, "No pudimos leer el código")
         XCTAssertEqual(LookupResult.offline.message?.title, "Sin conexión")
         XCTAssertEqual(LookupResult.failure("x").message?.title, "No se pudo consultar")
